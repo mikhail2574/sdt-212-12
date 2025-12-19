@@ -1,0 +1,3166 @@
+{
+    "name": "Integration Gmail, Make AI Agents, Notion, Slack",
+    "flow": [
+        {
+            "id": 1,
+            "module": "google-email:triggerWatchNewEmails",
+            "version": 4,
+            "parameters": {
+                "from": "",
+                "size": {
+                    "unit": "M",
+                    "amount": null,
+                    "criteria": "larger"
+                },
+                "limit": 10,
+                "folder": "INBOX",
+                "format": "full",
+                "subject": "",
+                "criteria": "all",
+                "labelIds": "",
+                "markSeen": false,
+                "filterType": "simpleSearch",
+                "__IMTCONN__": 4090224,
+                "excludeWords": "",
+                "includeWords": "",
+                "hasAttachment": false
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": -264,
+                    "y": -210
+                },
+                "restore": {
+                    "parameters": {
+                        "size": {
+                            "nested": {
+                                "unit": {
+                                    "label": "MB (megabytes)"
+                                },
+                                "criteria": {
+                                    "label": "Greater than"
+                                }
+                            }
+                        },
+                        "folder": {
+                            "label": "Inbox"
+                        },
+                        "format": {
+                            "label": "Full content"
+                        },
+                        "criteria": {
+                            "label": "All messages"
+                        },
+                        "labelIds": {
+                            "label": "Empty"
+                        },
+                        "filterType": {
+                            "label": "Simple filter"
+                        },
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google-email"
+                            },
+                            "label": "My Gmail connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google-email",
+                        "label": "Connection",
+                        "required": true
+                    },
+                    {
+                        "name": "filterType",
+                        "type": "select",
+                        "label": "Filter type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "simpleSearch",
+                                "gmailSearch"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "type": "select",
+                        "label": "Content format",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "full",
+                                "raw",
+                                "metadata",
+                                "minimal"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "folder",
+                        "type": "select",
+                        "label": "Folder",
+                        "required": true
+                    },
+                    {
+                        "name": "labelIds",
+                        "type": "select",
+                        "label": "Label"
+                    },
+                    {
+                        "name": "criteria",
+                        "type": "select",
+                        "label": "Criteria",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "all",
+                                "is:read",
+                                "is:unread"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "markSeen",
+                        "type": "boolean",
+                        "label": "Mark email message(s) as read when fetched"
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit",
+                        "required": true,
+                        "validate": {
+                            "max": 500
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "type": "email",
+                        "label": "Sender email address"
+                    },
+                    {
+                        "name": "subject",
+                        "type": "text",
+                        "label": "Subject"
+                    },
+                    {
+                        "name": "includeWords",
+                        "type": "text",
+                        "label": "Has the words"
+                    },
+                    {
+                        "name": "excludeWords",
+                        "type": "text",
+                        "label": "Doesn't have"
+                    },
+                    {
+                        "name": "size",
+                        "spec": [
+                            {
+                                "name": "criteria",
+                                "type": "select",
+                                "label": "Criteria",
+                                "validate": {
+                                    "enum": [
+                                        "larger",
+                                        "smaller"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "amount",
+                                "type": "integer",
+                                "label": "Size",
+                                "validate": {
+                                    "min": 0
+                                }
+                            },
+                            {
+                                "name": "unit",
+                                "type": "select",
+                                "label": "Size unit",
+                                "validate": {
+                                    "enum": [
+                                        "M",
+                                        "K",
+                                        "bytes"
+                                    ]
+                                }
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Email size"
+                    },
+                    {
+                        "name": "hasAttachment",
+                        "type": "boolean",
+                        "label": "Only emails with attachments/media",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "id",
+                        "type": "text",
+                        "label": "Message ID"
+                    },
+                    {
+                        "name": "threadId",
+                        "type": "text",
+                        "label": "Thread ID"
+                    },
+                    {
+                        "name": "internalDate",
+                        "type": "date",
+                        "label": "Date"
+                    },
+                    {
+                        "name": "subject",
+                        "type": "text",
+                        "label": "Subject",
+                        "condition": true
+                    },
+                    {
+                        "name": "fromName",
+                        "type": "text",
+                        "label": "From (name)",
+                        "condition": true
+                    },
+                    {
+                        "name": "fromEmail",
+                        "type": "text",
+                        "label": "From (email)",
+                        "condition": true
+                    },
+                    {
+                        "name": "to",
+                        "spec": {
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "type": "text",
+                                    "label": "Name"
+                                },
+                                {
+                                    "name": "email",
+                                    "type": "text",
+                                    "label": "Email"
+                                }
+                            ],
+                            "type": "collection"
+                        },
+                        "type": "array",
+                        "label": "To",
+                        "condition": true
+                    },
+                    {
+                        "name": "cc",
+                        "spec": [
+                            {
+                                "name": "email",
+                                "type": "email",
+                                "label": "Email"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "CC",
+                        "condition": true
+                    },
+                    {
+                        "name": "bcc",
+                        "spec": [
+                            {
+                                "name": "email",
+                                "type": "email",
+                                "label": "Email"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "BCC",
+                        "condition": true
+                    },
+                    {
+                        "name": "snippet",
+                        "type": "text",
+                        "label": "Snippet"
+                    },
+                    {
+                        "name": "fullTextBody",
+                        "type": "text",
+                        "label": "Full text body",
+                        "condition": true
+                    },
+                    {
+                        "name": "htmlBody",
+                        "type": "text",
+                        "label": "HTML body",
+                        "condition": true
+                    },
+                    {
+                        "name": "hasAttachment",
+                        "type": "boolean",
+                        "label": "Has attachment",
+                        "condition": true
+                    },
+                    {
+                        "name": "hasMedia",
+                        "type": "boolean",
+                        "label": "Has media",
+                        "condition": true
+                    },
+                    {
+                        "name": "sysFolders",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "System folder ID"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "System folder name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "System folders"
+                    },
+                    {
+                        "name": "categoryFolders",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "Category folder ID"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Category folder name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Category folders"
+                    },
+                    {
+                        "name": "userLabelFolders",
+                        "spec": [
+                            {
+                                "name": "id",
+                                "type": "text",
+                                "label": "User label folder ID"
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "User label folder name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "User label folders"
+                    },
+                    {
+                        "name": "labelIds",
+                        "spec": {
+                            "type": "text"
+                        },
+                        "type": "array",
+                        "label": "Message folder IDs"
+                    },
+                    {
+                        "name": "headers",
+                        "spec": [
+                            {
+                                "name": "Delivered-To",
+                                "type": "text",
+                                "label": "Delivered-To"
+                            },
+                            {
+                                "name": "Received",
+                                "type": "text",
+                                "label": "Received"
+                            },
+                            {
+                                "name": "Date",
+                                "type": "text",
+                                "label": "Date (header)"
+                            },
+                            {
+                                "name": "X-Original-Sender",
+                                "type": "text"
+                            },
+                            {
+                                "name": "Reply-To",
+                                "type": "text"
+                            },
+                            {
+                                "name": "Subject",
+                                "type": "text",
+                                "label": "Subject"
+                            },
+                            {
+                                "name": "From",
+                                "type": "text",
+                                "label": "From"
+                            },
+                            {
+                                "name": "To",
+                                "type": "text",
+                                "label": "To"
+                            },
+                            {
+                                "name": "Message-ID",
+                                "type": "text",
+                                "label": "Message-ID"
+                            },
+                            {
+                                "name": "In-Reply-To",
+                                "type": "text",
+                                "label": "In-Reply-To"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Headers",
+                        "condition": true
+                    },
+                    {
+                        "name": "sizeEstimate",
+                        "type": "number",
+                        "label": "Size estimate"
+                    },
+                    {
+                        "name": "historyId",
+                        "type": "text",
+                        "label": "History ID"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "ai-agent:RunAnAIAgent",
+            "version": 0,
+            "parameters": {},
+            "mapper": {
+                "agent": "ab8f2176-8896-4b18-b66e-81bbaad96199",
+                "timeout": "",
+                "messages": [],
+                "threadID": "",
+                "outputType": "make-schema",
+                "outputSchema": [
+                    {
+                        "help": "",
+                        "name": "gmail_label",
+                        "type": "text",
+                        "label": "Gmail label",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "confidence",
+                        "type": "number",
+                        "label": "Confidence",
+                        "default": "",
+                        "required": false
+                    },
+                    {
+                        "help": "",
+                        "name": "summary",
+                        "type": "text",
+                        "label": "Summary",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "rationale",
+                        "type": "text",
+                        "label": "Rationale",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "slack_notify",
+                        "type": "boolean",
+                        "label": "Slack notify",
+                        "required": false
+                    },
+                    {
+                        "help": "",
+                        "name": "slack_channel",
+                        "type": "text",
+                        "label": "Slack channel",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "slack_message",
+                        "type": "text",
+                        "label": "Slack message",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_create",
+                        "type": "boolean",
+                        "label": "Notion create",
+                        "required": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_title",
+                        "type": "text",
+                        "label": "Notion title",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_due_date",
+                        "type": "text",
+                        "label": "Notion due date",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_body",
+                        "type": "text",
+                        "label": "Notion body",
+                        "default": "",
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "suggested_gmail_labels",
+                        "spec": {
+                            "type": "text",
+                            "default": "",
+                            "required": false,
+                            "multiline": false
+                        },
+                        "type": "array",
+                        "label": "Suggested gmail labels",
+                        "required": false
+                    }
+                ],
+                "additionalSystemPrompt": ""
+            },
+            "metadata": {
+                "designer": {
+                    "x": 95,
+                    "y": -197,
+                    "messages": [
+                        {
+                            "category": "share",
+                            "severity": "warning",
+                            "message": "This module may contain parts which cannot be shared completely."
+                        }
+                    ]
+                },
+                "restore": {
+                    "expect": {
+                        "agent": {
+                            "label": "Inbox Triage Copilot"
+                        },
+                        "messages": {
+                            "mode": "chose"
+                        },
+                        "outputType": {
+                            "label": "Make Schema"
+                        },
+                        "outputSchema": {
+                            "items": [
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null
+                            ]
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "agent",
+                        "type": "aiagent",
+                        "label": "Agent",
+                        "required": true
+                    },
+                    {
+                        "name": "threadID",
+                        "type": "text",
+                        "label": "Thread ID",
+                        "validate": {
+                            "max": 256
+                        }
+                    },
+                    {
+                        "name": "additionalSystemPrompt",
+                        "type": "text",
+                        "label": "Additional system instructions"
+                    },
+                    {
+                        "name": "messages",
+                        "spec": {
+                            "name": "value",
+                            "type": "text",
+                            "label": "Message"
+                        },
+                        "type": "array",
+                        "label": "Messages"
+                    },
+                    {
+                        "name": "timeout",
+                        "type": "number",
+                        "label": "Timeout",
+                        "validate": {
+                            "max": 600,
+                            "min": 120
+                        }
+                    },
+                    {
+                        "name": "outputType",
+                        "type": "select",
+                        "label": "Output schema",
+                        "validate": {
+                            "enum": [
+                                "text",
+                                "make-schema"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "outputSchema",
+                        "spec": [
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name",
+                                "required": true,
+                                "placeholder": "Enter name"
+                            },
+                            {
+                                "name": "label",
+                                "type": "text",
+                                "label": "Label"
+                            },
+                            {
+                                "name": "help",
+                                "type": "text",
+                                "label": "Description",
+                                "placeholder": "Enter description"
+                            },
+                            {
+                                "name": "type",
+                                "type": "udttype",
+                                "label": "Type",
+                                "required": true
+                            }
+                        ],
+                        "type": "udtspec",
+                        "label": "Output structure"
+                    }
+                ],
+                "advanced": true
+            },
+            "onerror": [
+                {
+                    "id": 7,
+                    "module": "google-email:updateEmailLabels",
+                    "version": 4,
+                    "parameters": {
+                        "__IMTCONN__": 4090224
+                    },
+                    "mapper": {
+                        "addLabels": [
+                            "Label_7076916401107043377"
+                        ],
+                        "messageId": "{{1.id}}",
+                        "removeLabels": [
+                            "Label_2678865936430818327",
+                            "Label_1489012139703375530",
+                            "Label_451291006584302301"
+                        ]
+                    },
+                    "metadata": {
+                        "designer": {
+                            "x": 186,
+                            "y": 177
+                        },
+                        "restore": {
+                            "expect": {
+                                "addLabels": {
+                                    "mode": "chose"
+                                },
+                                "messageId": {
+                                    "nested": [
+                                        {
+                                            "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                            "name": "addLabels",
+                                            "type": "select",
+                                            "label": "Labels to add",
+                                            "dynamic": true,
+                                            "options": [
+                                                {
+                                                    "label": "[Imap]/Drafts",
+                                                    "value": "Label_1"
+                                                },
+                                                {
+                                                    "label": "AI",
+                                                    "value": "Label_2054690014918561989"
+                                                },
+                                                {
+                                                    "label": "AI/Error",
+                                                    "value": "Label_7076916401107043377"
+                                                },
+                                                {
+                                                    "label": "AI/Newsletter",
+                                                    "value": "Label_2678865936430818327"
+                                                },
+                                                {
+                                                    "label": "AI/Review",
+                                                    "value": "Label_1489012139703375530"
+                                                },
+                                                {
+                                                    "label": "AI/Urgent",
+                                                    "value": "Label_451291006584302301"
+                                                }
+                                            ],
+                                            "mappable": {
+                                                "help": "Enter label IDs by comma (,)."
+                                            },
+                                            "multiple": true
+                                        },
+                                        {
+                                            "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                            "name": "removeLabels",
+                                            "type": "select",
+                                            "label": "Labels to remove",
+                                            "dynamic": true,
+                                            "options": [
+                                                {
+                                                    "label": "[Imap]/Drafts",
+                                                    "value": "Label_1"
+                                                },
+                                                {
+                                                    "label": "AI",
+                                                    "value": "Label_2054690014918561989"
+                                                },
+                                                {
+                                                    "label": "AI/Error",
+                                                    "value": "Label_7076916401107043377"
+                                                },
+                                                {
+                                                    "label": "AI/Newsletter",
+                                                    "value": "Label_2678865936430818327"
+                                                },
+                                                {
+                                                    "label": "AI/Review",
+                                                    "value": "Label_1489012139703375530"
+                                                },
+                                                {
+                                                    "label": "AI/Urgent",
+                                                    "value": "Label_451291006584302301"
+                                                }
+                                            ],
+                                            "mappable": {
+                                                "help": "Enter label IDs by comma (,)."
+                                            },
+                                            "multiple": true
+                                        }
+                                    ]
+                                },
+                                "removeLabels": {
+                                    "mode": "chose"
+                                }
+                            },
+                            "parameters": {
+                                "__IMTCONN__": {
+                                    "data": {
+                                        "scoped": "true",
+                                        "connection": "google-email"
+                                    },
+                                    "label": "My Gmail connection (mikhail2574@gmail.com)"
+                                }
+                            }
+                        },
+                        "parameters": [
+                            {
+                                "name": "__IMTCONN__",
+                                "type": "account:google-email",
+                                "label": "Connection",
+                                "required": true
+                            }
+                        ],
+                        "expect": [
+                            {
+                                "name": "messageId",
+                                "type": "text",
+                                "label": "Message ID",
+                                "required": true
+                            },
+                            {
+                                "name": "addLabels",
+                                "type": "select",
+                                "label": "Labels to add",
+                                "multiple": true
+                            },
+                            {
+                                "name": "removeLabels",
+                                "type": "select",
+                                "label": "Labels to remove",
+                                "multiple": true
+                            }
+                        ]
+                    }
+                },
+                {
+                    "id": 8,
+                    "module": "slack:CreateMessage",
+                    "version": 4,
+                    "parameters": {
+                        "__IMTCONN__": 4090490
+                    },
+                    "mapper": {
+                        "text": "{{2.error}}",
+                        "parse": false,
+                        "mrkdwn": true,
+                        "channel": "C0A43BH96EA",
+                        "channelType": "public",
+                        "channelWType": "list"
+                    },
+                    "metadata": {
+                        "designer": {
+                            "x": 399,
+                            "y": 177
+                        },
+                        "restore": {
+                            "expect": {
+                                "parse": {
+                                    "mode": "chose"
+                                },
+                                "mrkdwn": {
+                                    "mode": "chose"
+                                },
+                                "channel": {
+                                    "mode": "chose",
+                                    "label": "ai-agent-errors"
+                                },
+                                "link_names": {
+                                    "mode": "chose"
+                                },
+                                "channelType": {
+                                    "label": "Public channel"
+                                },
+                                "channelWType": {
+                                    "label": "Select from the list"
+                                },
+                                "unfurl_links": {
+                                    "mode": "chose"
+                                },
+                                "unfurl_media": {
+                                    "mode": "chose"
+                                },
+                                "reply_broadcast": {
+                                    "mode": "chose"
+                                }
+                            },
+                            "parameters": {
+                                "__IMTCONN__": {
+                                    "data": {
+                                        "scoped": "true",
+                                        "connection": "slack2"
+                                    },
+                                    "label": "My Slack (user) connection (private-e0d5421.slack.com - mikhail2574)"
+                                }
+                            }
+                        },
+                        "parameters": [
+                            {
+                                "name": "__IMTCONN__",
+                                "type": "account:slack2,slack3",
+                                "label": "Connection",
+                                "required": true
+                            }
+                        ],
+                        "expect": [
+                            {
+                                "name": "channelWType",
+                                "type": "select",
+                                "label": "Enter a channel ID or name",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        "manualy",
+                                        "list"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "text",
+                                "type": "text",
+                                "label": "Text"
+                            },
+                            {
+                                "name": "blocks",
+                                "type": "text",
+                                "label": "Blocks"
+                            },
+                            {
+                                "name": "thread_ts",
+                                "type": "text",
+                                "label": "Thread message ID (time stamp)"
+                            },
+                            {
+                                "name": "reply_broadcast",
+                                "type": "boolean",
+                                "label": "Reply broadcast"
+                            },
+                            {
+                                "name": "link_names",
+                                "type": "boolean",
+                                "label": "Link names"
+                            },
+                            {
+                                "name": "parse",
+                                "type": "boolean",
+                                "label": "Parse message text"
+                            },
+                            {
+                                "name": "mrkdwn",
+                                "type": "boolean",
+                                "label": "Use markdown"
+                            },
+                            {
+                                "name": "unfurl_links",
+                                "type": "boolean",
+                                "label": "Unfurl primarily text-based content"
+                            },
+                            {
+                                "name": "unfurl_media",
+                                "type": "boolean",
+                                "label": "Unfurl media content"
+                            },
+                            {
+                                "name": "icon_emoji",
+                                "type": "text",
+                                "label": "Icon emoji"
+                            },
+                            {
+                                "name": "icon_url",
+                                "type": "url",
+                                "label": "Icon url"
+                            },
+                            {
+                                "name": "username",
+                                "type": "text",
+                                "label": "User name"
+                            },
+                            {
+                                "name": "channelType",
+                                "type": "select",
+                                "label": "Channel type",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        "public",
+                                        "private",
+                                        "im",
+                                        "mpim"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "channel",
+                                "type": "select",
+                                "label": "Public channel",
+                                "required": true
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "module": "json:ParseJSON",
+            "version": 1,
+            "parameters": {
+                "type": 262818
+            },
+            "mapper": {
+                "json": "{{2.jsonResponse}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 355,
+                    "y": -193
+                },
+                "restore": {
+                    "parameters": {
+                        "type": {
+                            "label": "My data structure"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "type",
+                        "type": "udt",
+                        "label": "Data structure"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "json",
+                        "type": "text",
+                        "label": "JSON string",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "help": "",
+                        "name": "category",
+                        "type": "text",
+                        "label": "Category",
+                        "default": null,
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "confidence",
+                        "type": "number",
+                        "label": "Confidence",
+                        "default": null,
+                        "required": false
+                    },
+                    {
+                        "help": "",
+                        "name": "summary",
+                        "type": "text",
+                        "label": "Summary",
+                        "default": null,
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "gmail_label",
+                        "type": "text",
+                        "label": "Gmail label",
+                        "default": null,
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "slack_notify",
+                        "type": "boolean",
+                        "label": "Slack notify",
+                        "required": false
+                    },
+                    {
+                        "help": "",
+                        "name": "slack_message",
+                        "type": "text",
+                        "label": "Slack message",
+                        "default": null,
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_create",
+                        "type": "boolean",
+                        "label": "Notion create",
+                        "required": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_title",
+                        "type": "text",
+                        "label": "Notion title",
+                        "default": null,
+                        "required": false,
+                        "multiline": false
+                    },
+                    {
+                        "help": "",
+                        "name": "notion_due_iso",
+                        "type": "text",
+                        "label": "Notion due iso",
+                        "default": null,
+                        "required": false,
+                        "multiline": false
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 610,
+                    "y": -204
+                }
+            },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 5,
+                            "module": "notion:createAPage",
+                            "version": 1,
+                            "parameters": {
+                                "__IMTCONN__": 4090529
+                            },
+                            "filter": {
+                                "name": "notion_create",
+                                "conditions": []
+                            },
+                            "mapper": {
+                                "fields": [
+                                    {
+                                        "key": "title",
+                                        "type": "text",
+                                        "value": "{{11.notion_title}}"
+                                    },
+                                    {
+                                        "key": "Summary",
+                                        "type": "rich_text",
+                                        "value": "{{11.summary}}"
+                                    },
+                                    {
+                                        "key": "Email Link",
+                                        "type": "url",
+                                        "value": "https://mail.google.com/mail/u/0/#inbox/{{1.id}}"
+                                    },
+                                    {
+                                        "key": "Due",
+                                        "date": {
+                                            "start": "{{11.notion_due_iso}}",
+                                            "includeTime": false
+                                        },
+                                        "type": "date"
+                                    }
+                                ],
+                                "select": "map",
+                                "database": "2cce5db8f9ec807796ddc70e45653921"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 910,
+                                    "y": -354
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "fields": {
+                                            "mode": "chose",
+                                            "items": [
+                                                {
+                                                    "type": {
+                                                        "mode": "chose",
+                                                        "label": "Text"
+                                                    }
+                                                },
+                                                {
+                                                    "type": {
+                                                        "mode": "chose",
+                                                        "label": "Rich text"
+                                                    }
+                                                },
+                                                {
+                                                    "type": {
+                                                        "mode": "chose",
+                                                        "label": "URL"
+                                                    }
+                                                },
+                                                {
+                                                    "date": {
+                                                        "nested": {
+                                                            "includeTime": {
+                                                                "mode": "chose",
+                                                                "label": "No"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": {
+                                                        "mode": "chose",
+                                                        "label": "Date"
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        "select": {
+                                            "label": "Enter manually"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "notion2"
+                                            },
+                                            "label": "My Notion Public connection (Михаил Н's Notion)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:notion2,notion3",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "select",
+                                        "type": "select",
+                                        "label": "Enter a Database ID",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "map",
+                                                "list"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "database",
+                                        "type": "text",
+                                        "label": "Database ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "fields",
+                                        "spec": [
+                                            {
+                                                "name": "key",
+                                                "type": "text",
+                                                "label": "Key",
+                                                "required": true
+                                            },
+                                            {
+                                                "name": "type",
+                                                "type": "select",
+                                                "label": "Value Type",
+                                                "options": [
+                                                    {
+                                                        "label": "Title",
+                                                        "value": "title",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Text",
+                                                        "value": "text",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value"
+                                                            }
+                                                        ],
+                                                        "default": true
+                                                    },
+                                                    {
+                                                        "label": "Rich text",
+                                                        "value": "rich_text",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Email",
+                                                        "value": "email",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "email",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Select",
+                                                        "value": "select",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Status",
+                                                        "value": "status",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Multi select",
+                                                        "value": "multi_select",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "array",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Phone number",
+                                                        "value": "phone_number",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "text",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Checkbox",
+                                                        "value": "checkbox",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "boolean",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "URL",
+                                                        "value": "url",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "url",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Number",
+                                                        "value": "number",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "number",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "People",
+                                                        "value": "people",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "array",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Date",
+                                                        "value": "date",
+                                                        "nested": [
+                                                            {
+                                                                "name": "date",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "start",
+                                                                        "time": true,
+                                                                        "type": "date",
+                                                                        "label": "Start Time"
+                                                                    },
+                                                                    {
+                                                                        "help": "Optional. Use only when entering a date range.",
+                                                                        "name": "end",
+                                                                        "time": true,
+                                                                        "type": "date",
+                                                                        "label": "End Time"
+                                                                    },
+                                                                    {
+                                                                        "name": "includeTime",
+                                                                        "type": "select",
+                                                                        "label": "Include Time",
+                                                                        "options": [
+                                                                            {
+                                                                                "label": "Yes",
+                                                                                "value": true
+                                                                            },
+                                                                            {
+                                                                                "label": "No",
+                                                                                "value": false
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Date"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "label": "Relation",
+                                                        "value": "relation",
+                                                        "nested": [
+                                                            {
+                                                                "name": "value",
+                                                                "type": "array",
+                                                                "label": "Value"
+                                                            }
+                                                        ]
+                                                    }
+                                                ],
+                                                "required": true
+                                            }
+                                        ],
+                                        "type": "array",
+                                        "label": "Fields"
+                                    }
+                                ],
+                                "interface": [
+                                    {
+                                        "name": "object",
+                                        "type": "text",
+                                        "label": "Object"
+                                    },
+                                    {
+                                        "name": "id",
+                                        "type": "text",
+                                        "label": "Database Item ID"
+                                    },
+                                    {
+                                        "name": "created_time",
+                                        "type": "date",
+                                        "label": "Created Time"
+                                    },
+                                    {
+                                        "name": "last_edited_time",
+                                        "type": "date",
+                                        "label": "Last Edited Time"
+                                    },
+                                    {
+                                        "name": "created_by",
+                                        "spec": [
+                                            {
+                                                "name": "object",
+                                                "type": "text",
+                                                "label": "Object"
+                                            },
+                                            {
+                                                "name": "id",
+                                                "type": "uuid",
+                                                "label": "ID"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Created by"
+                                    },
+                                    {
+                                        "name": "last_edited_by",
+                                        "spec": [
+                                            {
+                                                "name": "object",
+                                                "type": "text",
+                                                "label": "Object"
+                                            },
+                                            {
+                                                "name": "id",
+                                                "type": "uuid",
+                                                "label": "ID"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Last Edited by"
+                                    },
+                                    {
+                                        "name": "icon",
+                                        "spec": [
+                                            {
+                                                "name": "type",
+                                                "type": "text",
+                                                "label": "Type"
+                                            },
+                                            {
+                                                "name": "emoji",
+                                                "type": "text",
+                                                "label": "Emoji"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Icon"
+                                    },
+                                    {
+                                        "name": "cover",
+                                        "spec": [
+                                            {
+                                                "name": "type",
+                                                "type": "text",
+                                                "label": "Type"
+                                            },
+                                            {
+                                                "name": "external",
+                                                "spec": [
+                                                    {
+                                                        "name": "url",
+                                                        "type": "text",
+                                                        "label": "URL"
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "External"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Cover"
+                                    },
+                                    {
+                                        "name": "url",
+                                        "type": "text",
+                                        "label": "URL"
+                                    },
+                                    {
+                                        "name": "parent",
+                                        "spec": [
+                                            {
+                                                "name": "type",
+                                                "type": "text",
+                                                "label": "Type"
+                                            },
+                                            {
+                                                "name": "workspace",
+                                                "type": "boolean",
+                                                "label": "Workspace"
+                                            },
+                                            {
+                                                "name": "page_id",
+                                                "type": "text",
+                                                "label": "Page ID"
+                                            },
+                                            {
+                                                "name": "database_id",
+                                                "type": "text",
+                                                "label": "Database ID"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Parent"
+                                    },
+                                    {
+                                        "name": "archived",
+                                        "type": "boolean",
+                                        "label": "Archived"
+                                    },
+                                    {
+                                        "name": "properties",
+                                        "spec": {
+                                            "spec": [
+                                                {
+                                                    "name": "id",
+                                                    "type": "text",
+                                                    "label": "ID"
+                                                },
+                                                {
+                                                    "name": "type",
+                                                    "type": "text",
+                                                    "label": "Type"
+                                                },
+                                                {
+                                                    "name": "people",
+                                                    "spec": {
+                                                        "spec": [
+                                                            {
+                                                                "name": "object",
+                                                                "type": "text",
+                                                                "label": "Object"
+                                                            },
+                                                            {
+                                                                "name": "id",
+                                                                "type": "text",
+                                                                "label": "ID"
+                                                            },
+                                                            {
+                                                                "name": "name",
+                                                                "type": "text",
+                                                                "label": "Name"
+                                                            },
+                                                            {
+                                                                "name": "avatar_url",
+                                                                "type": "text",
+                                                                "label": "Avatar Url"
+                                                            },
+                                                            {
+                                                                "name": "type",
+                                                                "type": "text",
+                                                                "label": "Type"
+                                                            },
+                                                            {
+                                                                "name": "person",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "email",
+                                                                        "type": "text",
+                                                                        "label": "Email"
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Person"
+                                                            }
+                                                        ],
+                                                        "type": "collection"
+                                                    },
+                                                    "type": "array",
+                                                    "label": "People"
+                                                },
+                                                {
+                                                    "name": "url",
+                                                    "type": "text",
+                                                    "label": "URL"
+                                                },
+                                                {
+                                                    "name": "text",
+                                                    "spec": {
+                                                        "spec": [
+                                                            {
+                                                                "name": "type",
+                                                                "type": "text",
+                                                                "label": "Type"
+                                                            },
+                                                            {
+                                                                "name": "text",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "content",
+                                                                        "type": "text",
+                                                                        "label": "Content"
+                                                                    },
+                                                                    {
+                                                                        "name": "link",
+                                                                        "type": "text",
+                                                                        "label": "Link"
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Text"
+                                                            },
+                                                            {
+                                                                "name": "annotations",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "bold",
+                                                                        "type": "boolean",
+                                                                        "label": "Bold"
+                                                                    },
+                                                                    {
+                                                                        "name": "italic",
+                                                                        "type": "boolean",
+                                                                        "label": "Italic"
+                                                                    },
+                                                                    {
+                                                                        "name": "strikethrough",
+                                                                        "type": "boolean",
+                                                                        "label": "Strikethrough"
+                                                                    },
+                                                                    {
+                                                                        "name": "underline",
+                                                                        "type": "boolean",
+                                                                        "label": "Underline"
+                                                                    },
+                                                                    {
+                                                                        "name": "code",
+                                                                        "type": "boolean",
+                                                                        "label": "Code"
+                                                                    },
+                                                                    {
+                                                                        "name": "color",
+                                                                        "type": "text",
+                                                                        "label": "Color"
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Annotations"
+                                                            },
+                                                            {
+                                                                "name": "plain_text",
+                                                                "type": "text",
+                                                                "label": "Plain Text"
+                                                            },
+                                                            {
+                                                                "name": "href",
+                                                                "type": "text",
+                                                                "label": "Href"
+                                                            }
+                                                        ],
+                                                        "type": "collection"
+                                                    },
+                                                    "type": "array",
+                                                    "label": "Text"
+                                                },
+                                                {
+                                                    "name": "select",
+                                                    "spec": [
+                                                        {
+                                                            "name": "id",
+                                                            "type": "text",
+                                                            "label": "ID"
+                                                        },
+                                                        {
+                                                            "name": "name",
+                                                            "type": "text",
+                                                            "label": "Name"
+                                                        },
+                                                        {
+                                                            "name": "color",
+                                                            "type": "text",
+                                                            "label": "Color"
+                                                        }
+                                                    ],
+                                                    "type": "collection",
+                                                    "label": "Select"
+                                                },
+                                                {
+                                                    "name": "email",
+                                                    "type": "text",
+                                                    "label": "Email"
+                                                },
+                                                {
+                                                    "name": "phone_number",
+                                                    "type": "text",
+                                                    "label": "Phone Number"
+                                                },
+                                                {
+                                                    "name": "multi_select",
+                                                    "spec": {
+                                                        "spec": [
+                                                            {
+                                                                "name": "id",
+                                                                "type": "text",
+                                                                "label": "ID"
+                                                            },
+                                                            {
+                                                                "name": "name",
+                                                                "type": "text",
+                                                                "label": "Name"
+                                                            },
+                                                            {
+                                                                "name": "color",
+                                                                "type": "text",
+                                                                "label": "Color"
+                                                            }
+                                                        ],
+                                                        "type": "collection"
+                                                    },
+                                                    "type": "array",
+                                                    "label": "Multi Select"
+                                                },
+                                                {
+                                                    "name": "date",
+                                                    "spec": [
+                                                        {
+                                                            "name": "start",
+                                                            "type": "text",
+                                                            "label": "Start"
+                                                        },
+                                                        {
+                                                            "name": "end",
+                                                            "type": "text",
+                                                            "label": "End"
+                                                        }
+                                                    ],
+                                                    "type": "collection",
+                                                    "label": "Date"
+                                                },
+                                                {
+                                                    "name": "checkbox",
+                                                    "type": "boolean",
+                                                    "label": "Checkbox"
+                                                },
+                                                {
+                                                    "name": "number",
+                                                    "type": "number",
+                                                    "label": "Number"
+                                                },
+                                                {
+                                                    "name": "files",
+                                                    "spec": {
+                                                        "spec": [
+                                                            {
+                                                                "name": "name",
+                                                                "type": "text",
+                                                                "label": "Name"
+                                                            }
+                                                        ],
+                                                        "type": "collection"
+                                                    },
+                                                    "type": "array",
+                                                    "label": "Files"
+                                                },
+                                                {
+                                                    "name": "title",
+                                                    "spec": {
+                                                        "spec": [
+                                                            {
+                                                                "name": "type",
+                                                                "type": "text",
+                                                                "label": "Type"
+                                                            },
+                                                            {
+                                                                "name": "text",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "content",
+                                                                        "type": "text",
+                                                                        "label": "Content"
+                                                                    },
+                                                                    {
+                                                                        "name": "link",
+                                                                        "type": "text",
+                                                                        "label": "Link"
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Text"
+                                                            },
+                                                            {
+                                                                "name": "annotations",
+                                                                "spec": [
+                                                                    {
+                                                                        "name": "bold",
+                                                                        "type": "boolean",
+                                                                        "label": "Bold"
+                                                                    },
+                                                                    {
+                                                                        "name": "italic",
+                                                                        "type": "boolean",
+                                                                        "label": "Italic"
+                                                                    },
+                                                                    {
+                                                                        "name": "strikethrough",
+                                                                        "type": "boolean",
+                                                                        "label": "Strikethrough"
+                                                                    },
+                                                                    {
+                                                                        "name": "underline",
+                                                                        "type": "boolean",
+                                                                        "label": "Underline"
+                                                                    },
+                                                                    {
+                                                                        "name": "code",
+                                                                        "type": "boolean",
+                                                                        "label": "Code"
+                                                                    },
+                                                                    {
+                                                                        "name": "color",
+                                                                        "type": "text",
+                                                                        "label": "Color"
+                                                                    }
+                                                                ],
+                                                                "type": "collection",
+                                                                "label": "Annotations"
+                                                            },
+                                                            {
+                                                                "name": "plain_text",
+                                                                "type": "text",
+                                                                "label": "Plain Text"
+                                                            },
+                                                            {
+                                                                "name": "href",
+                                                                "type": "text",
+                                                                "label": "Href"
+                                                            }
+                                                        ],
+                                                        "type": "collection"
+                                                    },
+                                                    "type": "array",
+                                                    "label": "Title"
+                                                },
+                                                {
+                                                    "name": "last_edited_time",
+                                                    "time": true,
+                                                    "type": "date",
+                                                    "label": "Last Edited Time"
+                                                },
+                                                {
+                                                    "name": "created_time",
+                                                    "time": true,
+                                                    "type": "date",
+                                                    "label": "Created Time"
+                                                },
+                                                {
+                                                    "name": "last_edited_by",
+                                                    "spec": [
+                                                        {
+                                                            "name": "object",
+                                                            "type": "text",
+                                                            "label": "Object"
+                                                        },
+                                                        {
+                                                            "name": "id",
+                                                            "type": "text",
+                                                            "label": "ID"
+                                                        },
+                                                        {
+                                                            "name": "name",
+                                                            "type": "text",
+                                                            "label": "Name"
+                                                        },
+                                                        {
+                                                            "name": "avatar_url",
+                                                            "type": "text",
+                                                            "label": "Avatar Url"
+                                                        },
+                                                        {
+                                                            "name": "type",
+                                                            "type": "text",
+                                                            "label": "Type"
+                                                        },
+                                                        {
+                                                            "name": "person",
+                                                            "spec": [
+                                                                {
+                                                                    "name": "email",
+                                                                    "type": "text",
+                                                                    "label": "Email"
+                                                                }
+                                                            ],
+                                                            "type": "collection",
+                                                            "label": "Person"
+                                                        }
+                                                    ],
+                                                    "type": "collection",
+                                                    "label": "Last Edited By"
+                                                },
+                                                {
+                                                    "name": "created_by",
+                                                    "spec": [
+                                                        {
+                                                            "name": "object",
+                                                            "type": "text",
+                                                            "label": "Object"
+                                                        },
+                                                        {
+                                                            "name": "id",
+                                                            "type": "text",
+                                                            "label": "ID"
+                                                        },
+                                                        {
+                                                            "name": "name",
+                                                            "type": "text",
+                                                            "label": "Name"
+                                                        },
+                                                        {
+                                                            "name": "avatar_url",
+                                                            "type": "text",
+                                                            "label": "Avatar Url"
+                                                        },
+                                                        {
+                                                            "name": "type",
+                                                            "type": "text",
+                                                            "label": "Type"
+                                                        },
+                                                        {
+                                                            "name": "person",
+                                                            "spec": [
+                                                                {
+                                                                    "name": "email",
+                                                                    "type": "text",
+                                                                    "label": "Email"
+                                                                }
+                                                            ],
+                                                            "type": "collection",
+                                                            "label": "Person"
+                                                        }
+                                                    ],
+                                                    "type": "collection",
+                                                    "label": "Created By"
+                                                },
+                                                {
+                                                    "name": "formula",
+                                                    "spec": [
+                                                        {
+                                                            "name": "type",
+                                                            "type": "text",
+                                                            "label": "Type"
+                                                        },
+                                                        {
+                                                            "name": "string",
+                                                            "type": "text",
+                                                            "label": "String"
+                                                        }
+                                                    ],
+                                                    "type": "collection",
+                                                    "label": "Formula"
+                                                },
+                                                {
+                                                    "name": "relation",
+                                                    "spec": {
+                                                        "spec": [
+                                                            {
+                                                                "name": "id",
+                                                                "type": "text",
+                                                                "label": "ID"
+                                                            }
+                                                        ],
+                                                        "type": "collection"
+                                                    },
+                                                    "type": "array",
+                                                    "label": "Relation"
+                                                },
+                                                {
+                                                    "name": "label",
+                                                    "type": "text",
+                                                    "label": "Label"
+                                                }
+                                            ],
+                                            "type": "collection"
+                                        },
+                                        "type": "array",
+                                        "label": "Properties"
+                                    },
+                                    {
+                                        "name": "properties_value",
+                                        "spec": [
+                                            {
+                                                "name": "Status",
+                                                "spec": [
+                                                    {
+                                                        "name": "id",
+                                                        "type": "text",
+                                                        "label": "ID"
+                                                    },
+                                                    {
+                                                        "name": "name",
+                                                        "type": "text",
+                                                        "label": "Name"
+                                                    },
+                                                    {
+                                                        "name": "color",
+                                                        "type": "text",
+                                                        "label": "Color"
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Status"
+                                            },
+                                            {
+                                                "name": "Email Subject",
+                                                "spec": [
+                                                    {
+                                                        "name": "type",
+                                                        "type": "text",
+                                                        "label": "Type"
+                                                    },
+                                                    {
+                                                        "name": "text",
+                                                        "spec": [
+                                                            {
+                                                                "name": "content",
+                                                                "type": "text",
+                                                                "label": "Content"
+                                                            },
+                                                            {
+                                                                "name": "link",
+                                                                "type": "text",
+                                                                "label": "Link"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Text"
+                                                    },
+                                                    {
+                                                        "name": "annotations",
+                                                        "spec": [
+                                                            {
+                                                                "name": "bold",
+                                                                "type": "boolean",
+                                                                "label": "Bold"
+                                                            },
+                                                            {
+                                                                "name": "italic",
+                                                                "type": "boolean",
+                                                                "label": "Italic"
+                                                            },
+                                                            {
+                                                                "name": "strikethrough",
+                                                                "type": "boolean",
+                                                                "label": "Strikethrough"
+                                                            },
+                                                            {
+                                                                "name": "underline",
+                                                                "type": "boolean",
+                                                                "label": "Underline"
+                                                            },
+                                                            {
+                                                                "name": "code",
+                                                                "type": "boolean",
+                                                                "label": "Code"
+                                                            },
+                                                            {
+                                                                "name": "color",
+                                                                "type": "text",
+                                                                "label": "Color"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Annotations"
+                                                    },
+                                                    {
+                                                        "name": "plain_text",
+                                                        "type": "text",
+                                                        "label": "Plain Text"
+                                                    },
+                                                    {
+                                                        "name": "href",
+                                                        "type": "text",
+                                                        "label": "Href"
+                                                    }
+                                                ],
+                                                "type": "array",
+                                                "label": "Email Subject"
+                                            },
+                                            {
+                                                "name": "Summary",
+                                                "spec": [
+                                                    {
+                                                        "name": "type",
+                                                        "type": "text",
+                                                        "label": "Type"
+                                                    },
+                                                    {
+                                                        "name": "text",
+                                                        "spec": [
+                                                            {
+                                                                "name": "content",
+                                                                "type": "text",
+                                                                "label": "Content"
+                                                            },
+                                                            {
+                                                                "name": "link",
+                                                                "type": "text",
+                                                                "label": "Link"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Text"
+                                                    },
+                                                    {
+                                                        "name": "annotations",
+                                                        "spec": [
+                                                            {
+                                                                "name": "bold",
+                                                                "type": "boolean",
+                                                                "label": "Bold"
+                                                            },
+                                                            {
+                                                                "name": "italic",
+                                                                "type": "boolean",
+                                                                "label": "Italic"
+                                                            },
+                                                            {
+                                                                "name": "strikethrough",
+                                                                "type": "boolean",
+                                                                "label": "Strikethrough"
+                                                            },
+                                                            {
+                                                                "name": "underline",
+                                                                "type": "boolean",
+                                                                "label": "Underline"
+                                                            },
+                                                            {
+                                                                "name": "code",
+                                                                "type": "boolean",
+                                                                "label": "Code"
+                                                            },
+                                                            {
+                                                                "name": "color",
+                                                                "type": "text",
+                                                                "label": "Color"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Annotations"
+                                                    },
+                                                    {
+                                                        "name": "plain_text",
+                                                        "type": "text",
+                                                        "label": "Plain Text"
+                                                    },
+                                                    {
+                                                        "name": "href",
+                                                        "type": "text",
+                                                        "label": "Href"
+                                                    }
+                                                ],
+                                                "type": "array",
+                                                "label": "Summary"
+                                            },
+                                            {
+                                                "name": "Source",
+                                                "spec": [
+                                                    {
+                                                        "name": "id",
+                                                        "type": "text",
+                                                        "label": "ID"
+                                                    },
+                                                    {
+                                                        "name": "name",
+                                                        "type": "text",
+                                                        "label": "Name"
+                                                    },
+                                                    {
+                                                        "name": "color",
+                                                        "type": "text",
+                                                        "label": "Color"
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Source"
+                                            },
+                                            {
+                                                "name": "From",
+                                                "spec": [
+                                                    {
+                                                        "name": "type",
+                                                        "type": "text",
+                                                        "label": "Type"
+                                                    },
+                                                    {
+                                                        "name": "text",
+                                                        "spec": [
+                                                            {
+                                                                "name": "content",
+                                                                "type": "text",
+                                                                "label": "Content"
+                                                            },
+                                                            {
+                                                                "name": "link",
+                                                                "type": "text",
+                                                                "label": "Link"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Text"
+                                                    },
+                                                    {
+                                                        "name": "annotations",
+                                                        "spec": [
+                                                            {
+                                                                "name": "bold",
+                                                                "type": "boolean",
+                                                                "label": "Bold"
+                                                            },
+                                                            {
+                                                                "name": "italic",
+                                                                "type": "boolean",
+                                                                "label": "Italic"
+                                                            },
+                                                            {
+                                                                "name": "strikethrough",
+                                                                "type": "boolean",
+                                                                "label": "Strikethrough"
+                                                            },
+                                                            {
+                                                                "name": "underline",
+                                                                "type": "boolean",
+                                                                "label": "Underline"
+                                                            },
+                                                            {
+                                                                "name": "code",
+                                                                "type": "boolean",
+                                                                "label": "Code"
+                                                            },
+                                                            {
+                                                                "name": "color",
+                                                                "type": "text",
+                                                                "label": "Color"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Annotations"
+                                                    },
+                                                    {
+                                                        "name": "plain_text",
+                                                        "type": "text",
+                                                        "label": "Plain Text"
+                                                    },
+                                                    {
+                                                        "name": "href",
+                                                        "type": "text",
+                                                        "label": "Href"
+                                                    }
+                                                ],
+                                                "type": "array",
+                                                "label": "From"
+                                            },
+                                            {
+                                                "name": "Due",
+                                                "spec": [
+                                                    {
+                                                        "name": "start",
+                                                        "type": "date",
+                                                        "label": "Start"
+                                                    },
+                                                    {
+                                                        "name": "end",
+                                                        "type": "date",
+                                                        "label": "End"
+                                                    },
+                                                    {
+                                                        "name": "time_zone",
+                                                        "type": "text",
+                                                        "label": "Time Zone"
+                                                    }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Due"
+                                            },
+                                            {
+                                                "name": "Email Link",
+                                                "type": "text",
+                                                "label": "Email Link"
+                                            },
+                                            {
+                                                "name": "Name",
+                                                "spec": [
+                                                    {
+                                                        "name": "type",
+                                                        "type": "text",
+                                                        "label": "Type"
+                                                    },
+                                                    {
+                                                        "name": "text",
+                                                        "spec": [
+                                                            {
+                                                                "name": "content",
+                                                                "type": "text",
+                                                                "label": "Content"
+                                                            },
+                                                            {
+                                                                "name": "link",
+                                                                "type": "text",
+                                                                "label": "Link"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Text"
+                                                    },
+                                                    {
+                                                        "name": "annotations",
+                                                        "spec": [
+                                                            {
+                                                                "name": "bold",
+                                                                "type": "boolean",
+                                                                "label": "Bold"
+                                                            },
+                                                            {
+                                                                "name": "italic",
+                                                                "type": "boolean",
+                                                                "label": "Italic"
+                                                            },
+                                                            {
+                                                                "name": "strikethrough",
+                                                                "type": "boolean",
+                                                                "label": "Strikethrough"
+                                                            },
+                                                            {
+                                                                "name": "underline",
+                                                                "type": "boolean",
+                                                                "label": "Underline"
+                                                            },
+                                                            {
+                                                                "name": "code",
+                                                                "type": "boolean",
+                                                                "label": "Code"
+                                                            },
+                                                            {
+                                                                "name": "color",
+                                                                "type": "text",
+                                                                "label": "Color"
+                                                            }
+                                                        ],
+                                                        "type": "collection",
+                                                        "label": "Annotations"
+                                                    },
+                                                    {
+                                                        "name": "plain_text",
+                                                        "type": "text",
+                                                        "label": "Plain Text"
+                                                    },
+                                                    {
+                                                        "name": "href",
+                                                        "type": "text",
+                                                        "label": "Href"
+                                                    }
+                                                ],
+                                                "type": "array",
+                                                "label": "Name"
+                                            }
+                                        ],
+                                        "type": "collection",
+                                        "label": "Properties Value"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 4,
+                            "module": "slack:CreateMessage",
+                            "version": 4,
+                            "parameters": {
+                                "__IMTCONN__": 4090490
+                            },
+                            "filter": {
+                                "name": "slack_notify",
+                                "conditions": []
+                            },
+                            "mapper": {
+                                "text": "🚨 Inbox Triage\nCategory: {{11.category}} (conf: {{11.confidence}})\nSubject: {{1.subject}}\nFrom: {{1.fromName}} ({{1.fromEmail}})\n\nSummary:\n{{11.summary}}\n\nGmail link:\nhttps://mail.google.com/mail/u/0/#inbox/{{1.id}}\n",
+                                "parse": false,
+                                "mrkdwn": true,
+                                "channel": "C0A41P4HFNH",
+                                "channelType": "public",
+                                "channelWType": "list"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 910,
+                                    "y": -54
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "parse": {
+                                            "mode": "chose"
+                                        },
+                                        "mrkdwn": {
+                                            "mode": "chose"
+                                        },
+                                        "channel": {
+                                            "mode": "chose",
+                                            "label": "inbox-triage"
+                                        },
+                                        "link_names": {
+                                            "mode": "chose"
+                                        },
+                                        "channelType": {
+                                            "label": "Public channel"
+                                        },
+                                        "channelWType": {
+                                            "label": "Select from the list"
+                                        },
+                                        "unfurl_links": {
+                                            "mode": "chose"
+                                        },
+                                        "unfurl_media": {
+                                            "mode": "chose"
+                                        },
+                                        "reply_broadcast": {
+                                            "mode": "chose"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "slack2"
+                                            },
+                                            "label": "My Slack (user) connection (private-e0d5421.slack.com - mikhail2574)"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:slack2,slack3",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "channelWType",
+                                        "type": "select",
+                                        "label": "Enter a channel ID or name",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "manualy",
+                                                "list"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text"
+                                    },
+                                    {
+                                        "name": "blocks",
+                                        "type": "text",
+                                        "label": "Blocks"
+                                    },
+                                    {
+                                        "name": "thread_ts",
+                                        "type": "text",
+                                        "label": "Thread message ID (time stamp)"
+                                    },
+                                    {
+                                        "name": "reply_broadcast",
+                                        "type": "boolean",
+                                        "label": "Reply broadcast"
+                                    },
+                                    {
+                                        "name": "link_names",
+                                        "type": "boolean",
+                                        "label": "Link names"
+                                    },
+                                    {
+                                        "name": "parse",
+                                        "type": "boolean",
+                                        "label": "Parse message text"
+                                    },
+                                    {
+                                        "name": "mrkdwn",
+                                        "type": "boolean",
+                                        "label": "Use markdown"
+                                    },
+                                    {
+                                        "name": "unfurl_links",
+                                        "type": "boolean",
+                                        "label": "Unfurl primarily text-based content"
+                                    },
+                                    {
+                                        "name": "unfurl_media",
+                                        "type": "boolean",
+                                        "label": "Unfurl media content"
+                                    },
+                                    {
+                                        "name": "icon_emoji",
+                                        "type": "text",
+                                        "label": "Icon emoji"
+                                    },
+                                    {
+                                        "name": "icon_url",
+                                        "type": "url",
+                                        "label": "Icon url"
+                                    },
+                                    {
+                                        "name": "username",
+                                        "type": "text",
+                                        "label": "User name"
+                                    },
+                                    {
+                                        "name": "channelType",
+                                        "type": "select",
+                                        "label": "Channel type",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "public",
+                                                "private",
+                                                "im",
+                                                "mpim"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "channel",
+                                        "type": "select",
+                                        "label": "Public channel",
+                                        "required": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 16,
+                            "module": "builtin:BasicRouter",
+                            "version": 1,
+                            "mapper": null,
+                            "metadata": {
+                                "designer": {
+                                    "x": 910,
+                                    "y": 246
+                                }
+                            },
+                            "routes": [
+                                {
+                                    "flow": [
+                                        {
+                                            "id": 17,
+                                            "module": "google-email:updateEmailLabels",
+                                            "version": 4,
+                                            "parameters": {
+                                                "__IMTCONN__": 4090224
+                                            },
+                                            "filter": {
+                                                "name": "",
+                                                "conditions": [
+                                                    [
+                                                        {
+                                                            "a": "{{11.suggested_gmail_labels}}",
+                                                            "b": "AI/Newletter",
+                                                            "o": "array:contain"
+                                                        }
+                                                    ]
+                                                ]
+                                            },
+                                            "mapper": {
+                                                "addLabels": [
+                                                    "Label_2678865936430818327"
+                                                ],
+                                                "messageId": "{{1.id}}"
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1210,
+                                                    "y": -54
+                                                },
+                                                "restore": {
+                                                    "expect": {
+                                                        "addLabels": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "messageId": {
+                                                            "nested": [
+                                                                {
+                                                                    "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                                                    "name": "addLabels",
+                                                                    "type": "select",
+                                                                    "label": "Labels to add",
+                                                                    "dynamic": true,
+                                                                    "options": [
+                                                                        {
+                                                                            "label": "[Imap]/Drafts",
+                                                                            "value": "Label_1"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI",
+                                                                            "value": "Label_2054690014918561989"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Error",
+                                                                            "value": "Label_7076916401107043377"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Newsletter",
+                                                                            "value": "Label_2678865936430818327"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Review",
+                                                                            "value": "Label_1489012139703375530"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Urgent",
+                                                                            "value": "Label_451291006584302301"
+                                                                        }
+                                                                    ],
+                                                                    "mappable": {
+                                                                        "help": "Enter label IDs by comma (,)."
+                                                                    },
+                                                                    "multiple": true
+                                                                },
+                                                                {
+                                                                    "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                                                    "name": "removeLabels",
+                                                                    "type": "select",
+                                                                    "label": "Labels to remove",
+                                                                    "dynamic": true,
+                                                                    "options": [
+                                                                        {
+                                                                            "label": "[Imap]/Drafts",
+                                                                            "value": "Label_1"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI",
+                                                                            "value": "Label_2054690014918561989"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Error",
+                                                                            "value": "Label_7076916401107043377"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Newsletter",
+                                                                            "value": "Label_2678865936430818327"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Review",
+                                                                            "value": "Label_1489012139703375530"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Urgent",
+                                                                            "value": "Label_451291006584302301"
+                                                                        }
+                                                                    ],
+                                                                    "mappable": {
+                                                                        "help": "Enter label IDs by comma (,)."
+                                                                    },
+                                                                    "multiple": true
+                                                                }
+                                                            ]
+                                                        },
+                                                        "removeLabels": {
+                                                            "mode": "chose"
+                                                        }
+                                                    },
+                                                    "parameters": {
+                                                        "__IMTCONN__": {
+                                                            "data": {
+                                                                "scoped": "true",
+                                                                "connection": "google-email"
+                                                            },
+                                                            "label": "My Gmail connection (mikhail2574@gmail.com)"
+                                                        }
+                                                    }
+                                                },
+                                                "parameters": [
+                                                    {
+                                                        "name": "__IMTCONN__",
+                                                        "type": "account:google-email",
+                                                        "label": "Connection",
+                                                        "required": true
+                                                    }
+                                                ],
+                                                "expect": [
+                                                    {
+                                                        "name": "messageId",
+                                                        "type": "text",
+                                                        "label": "Message ID",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "addLabels",
+                                                        "type": "select",
+                                                        "label": "Labels to add",
+                                                        "multiple": true
+                                                    },
+                                                    {
+                                                        "name": "removeLabels",
+                                                        "type": "select",
+                                                        "label": "Labels to remove",
+                                                        "multiple": true
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "flow": [
+                                        {
+                                            "id": 18,
+                                            "module": "google-email:updateEmailLabels",
+                                            "version": 4,
+                                            "parameters": {
+                                                "__IMTCONN__": 4090224
+                                            },
+                                            "filter": {
+                                                "name": "",
+                                                "conditions": [
+                                                    [
+                                                        {
+                                                            "a": "{{11.suggested_gmail_labels}}",
+                                                            "b": "AI/Review",
+                                                            "o": "array:contain"
+                                                        }
+                                                    ]
+                                                ]
+                                            },
+                                            "mapper": {
+                                                "addLabels": [
+                                                    "Label_1489012139703375530"
+                                                ],
+                                                "messageId": "{{1.id}}"
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1210,
+                                                    "y": 246
+                                                },
+                                                "restore": {
+                                                    "expect": {
+                                                        "addLabels": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "messageId": {
+                                                            "nested": [
+                                                                {
+                                                                    "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                                                    "name": "addLabels",
+                                                                    "type": "select",
+                                                                    "label": "Labels to add",
+                                                                    "dynamic": true,
+                                                                    "options": [
+                                                                        {
+                                                                            "label": "[Imap]/Drafts",
+                                                                            "value": "Label_1"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI",
+                                                                            "value": "Label_2054690014918561989"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Error",
+                                                                            "value": "Label_7076916401107043377"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Newsletter",
+                                                                            "value": "Label_2678865936430818327"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Review",
+                                                                            "value": "Label_1489012139703375530"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Urgent",
+                                                                            "value": "Label_451291006584302301"
+                                                                        }
+                                                                    ],
+                                                                    "mappable": {
+                                                                        "help": "Enter label IDs by comma (,)."
+                                                                    },
+                                                                    "multiple": true
+                                                                },
+                                                                {
+                                                                    "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                                                    "name": "removeLabels",
+                                                                    "type": "select",
+                                                                    "label": "Labels to remove",
+                                                                    "dynamic": true,
+                                                                    "options": [
+                                                                        {
+                                                                            "label": "[Imap]/Drafts",
+                                                                            "value": "Label_1"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI",
+                                                                            "value": "Label_2054690014918561989"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Error",
+                                                                            "value": "Label_7076916401107043377"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Newsletter",
+                                                                            "value": "Label_2678865936430818327"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Review",
+                                                                            "value": "Label_1489012139703375530"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Urgent",
+                                                                            "value": "Label_451291006584302301"
+                                                                        }
+                                                                    ],
+                                                                    "mappable": {
+                                                                        "help": "Enter label IDs by comma (,)."
+                                                                    },
+                                                                    "multiple": true
+                                                                }
+                                                            ]
+                                                        },
+                                                        "removeLabels": {
+                                                            "mode": "chose"
+                                                        }
+                                                    },
+                                                    "parameters": {
+                                                        "__IMTCONN__": {
+                                                            "data": {
+                                                                "scoped": "true",
+                                                                "connection": "google-email"
+                                                            },
+                                                            "label": "My Gmail connection (mikhail2574@gmail.com)"
+                                                        }
+                                                    }
+                                                },
+                                                "parameters": [
+                                                    {
+                                                        "name": "__IMTCONN__",
+                                                        "type": "account:google-email",
+                                                        "label": "Connection",
+                                                        "required": true
+                                                    }
+                                                ],
+                                                "expect": [
+                                                    {
+                                                        "name": "messageId",
+                                                        "type": "text",
+                                                        "label": "Message ID",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "addLabels",
+                                                        "type": "select",
+                                                        "label": "Labels to add",
+                                                        "multiple": true
+                                                    },
+                                                    {
+                                                        "name": "removeLabels",
+                                                        "type": "select",
+                                                        "label": "Labels to remove",
+                                                        "multiple": true
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "flow": [
+                                        {
+                                            "id": 19,
+                                            "module": "google-email:updateEmailLabels",
+                                            "version": 4,
+                                            "parameters": {
+                                                "__IMTCONN__": 4090224
+                                            },
+                                            "filter": {
+                                                "name": "",
+                                                "conditions": [
+                                                    [
+                                                        {
+                                                            "a": "{{11.suggested_gmail_labels}}",
+                                                            "b": "AI/Urgent",
+                                                            "o": "array:contain"
+                                                        }
+                                                    ]
+                                                ]
+                                            },
+                                            "mapper": {
+                                                "addLabels": [
+                                                    "Label_451291006584302301"
+                                                ],
+                                                "messageId": "{{1.id}}"
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1210,
+                                                    "y": 546
+                                                },
+                                                "restore": {
+                                                    "expect": {
+                                                        "addLabels": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "messageId": {
+                                                            "nested": [
+                                                                {
+                                                                    "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                                                    "name": "addLabels",
+                                                                    "type": "select",
+                                                                    "label": "Labels to add",
+                                                                    "dynamic": true,
+                                                                    "options": [
+                                                                        {
+                                                                            "label": "[Imap]/Drafts",
+                                                                            "value": "Label_1"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI",
+                                                                            "value": "Label_2054690014918561989"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Error",
+                                                                            "value": "Label_7076916401107043377"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Newsletter",
+                                                                            "value": "Label_2678865936430818327"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Review",
+                                                                            "value": "Label_1489012139703375530"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Urgent",
+                                                                            "value": "Label_451291006584302301"
+                                                                        }
+                                                                    ],
+                                                                    "mappable": {
+                                                                        "help": "Enter label IDs by comma (,)."
+                                                                    },
+                                                                    "multiple": true
+                                                                },
+                                                                {
+                                                                    "help": "To ensure you see the most up-to-date labels, refresh **↻** the Message ID above.",
+                                                                    "name": "removeLabels",
+                                                                    "type": "select",
+                                                                    "label": "Labels to remove",
+                                                                    "dynamic": true,
+                                                                    "options": [
+                                                                        {
+                                                                            "label": "[Imap]/Drafts",
+                                                                            "value": "Label_1"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI",
+                                                                            "value": "Label_2054690014918561989"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Error",
+                                                                            "value": "Label_7076916401107043377"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Newsletter",
+                                                                            "value": "Label_2678865936430818327"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Review",
+                                                                            "value": "Label_1489012139703375530"
+                                                                        },
+                                                                        {
+                                                                            "label": "AI/Urgent",
+                                                                            "value": "Label_451291006584302301"
+                                                                        }
+                                                                    ],
+                                                                    "mappable": {
+                                                                        "help": "Enter label IDs by comma (,)."
+                                                                    },
+                                                                    "multiple": true
+                                                                }
+                                                            ]
+                                                        },
+                                                        "removeLabels": {
+                                                            "mode": "chose"
+                                                        }
+                                                    },
+                                                    "parameters": {
+                                                        "__IMTCONN__": {
+                                                            "data": {
+                                                                "scoped": "true",
+                                                                "connection": "google-email"
+                                                            },
+                                                            "label": "My Gmail connection (mikhail2574@gmail.com)"
+                                                        }
+                                                    }
+                                                },
+                                                "parameters": [
+                                                    {
+                                                        "name": "__IMTCONN__",
+                                                        "type": "account:google-email",
+                                                        "label": "Connection",
+                                                        "required": true
+                                                    }
+                                                ],
+                                                "expect": [
+                                                    {
+                                                        "name": "messageId",
+                                                        "type": "text",
+                                                        "label": "Message ID",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "addLabels",
+                                                        "type": "select",
+                                                        "label": "Labels to add",
+                                                        "multiple": true
+                                                    },
+                                                    {
+                                                        "name": "removeLabels",
+                                                        "type": "select",
+                                                        "label": "Labels to remove",
+                                                        "multiple": true
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
